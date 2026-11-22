@@ -2,6 +2,7 @@ import CTASection from "@/components/common/cta-section";
 import StatsSection from "../components/common/stats-section";
 import AboutSection from "../components/home/about-section";
 import HeroSection from "../components/home/hero-section";
+import PromoVideoSection from "@/components/common/promo-video-section";
 import ServicesGrid from "../components/home/services-grid";
 import TestimonialsCarousel from "../components/home/testimonials-carousel";
 import VideosCarousel from "../components/home/videos-carousel";
@@ -47,6 +48,7 @@ export default function HomePage() {
 
       <main id="main-content" dir="rtl" className="min-h-screen bg-white">
         <HeroSection />
+        <PromoVideoSection />
         <AboutSection />
         <ServicesGrid />
         <StatsSection

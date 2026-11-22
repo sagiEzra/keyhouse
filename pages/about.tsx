@@ -1,4 +1,5 @@
 import VideosCarousel from "@/components/home/videos-carousel";
+import PromoVideoSection from "@/components/common/promo-video-section";
 import AboutHero from "../components/about/about-hero";
 import AboutStory from "../components/about/about-story";
 import ValuesSection from "../components/about/values-section";
@@ -58,6 +59,7 @@ export default function AboutPage() {
 
       <main id="main-content" dir="rtl" className="min-h-screen bg-white">
         <AboutHero />
+        <PromoVideoSection />
         <AboutStory />
         <ValuesSection />
         <VideosCarousel />
