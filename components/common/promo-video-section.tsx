@@ -4,7 +4,7 @@ import { motion } from "framer-motion"
 import LuxuryBackground from "@/components/ui/luxury-background"
 import SectionHeader from "@/components/ui/section-header"
 
-const PROMO_VIDEO_YOUTUBE_ID = "bwolLiKy9eo"
+export const PROMO_VIDEO_YOUTUBE_ID = "bwolLiKy9eo"
 
 interface PromoVideoSectionProps {
   title?: string

@@ -1,6 +1,8 @@
 import '../styles/globals.css';
 import React, { useState, useEffect } from 'react';
 import type { AppProps } from 'next/app';
+import { useRouter } from 'next/router';
+import MetaPixel from '../components/analytics/MetaPixel';
 import Head from 'next/head';
 import Header from '../components/header';
 import Footer from '../components/footer';
@@ -16,8 +18,12 @@ const rubik = Rubik({
   variable: "--font-rubik",
 })
 
+// Paid-traffic landing pages: no site navigation / footer links, single conversion path.
+const CAMPAIGN_ROUTES = ['/sell', '/thanks-sell']
+
 export default function App({ Component, pageProps }: AppProps) {
   const [isPreferencesModalOpen, setIsPreferencesModalOpen] = useState(false)
+  const isCampaignPage = CAMPAIGN_ROUTES.includes(useRouter().pathname)
 
   useEffect(() => {
     // Listen for custom event from Footer to open preferences modal
@@ -52,9 +58,9 @@ export default function App({ Component, pageProps }: AppProps) {
 
         <div className="min-h-screen bg-white font-sans antialiased">
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} disableTransitionOnChange>
-            <Header />
+            {!isCampaignPage && <Header />}
             <Component {...pageProps} />
-            <Footer />
+            {!isCampaignPage && <Footer />}
             <FloatingWhatsAppButton />
 
             {/* Cookie Banner & Preferences */}
@@ -66,6 +72,7 @@ export default function App({ Component, pageProps }: AppProps) {
           </ThemeProvider>
         </div>
       </main>
+      <MetaPixel />
 
     </>
   )

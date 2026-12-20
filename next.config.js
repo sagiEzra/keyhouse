@@ -57,6 +57,8 @@ const nextConfig = {
       //   destination: '/new-page',
       //   permanent: true,
       // },
+      // Campaign spec mentions both spellings of the thank-you URL
+      { source: '/sell-thanks', destination: '/thanks-sell', permanent: false },
     ]
   },
 
