@@ -48,14 +48,16 @@ export default function YouTubeFacade({ videoId, title, orientation = "landscape
           />
           <span className="absolute inset-0 bg-gradient-to-t from-[rgba(25,39,74,0.55)] via-transparent to-transparent" />
           <span
-            className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-all duration-500 group-hover:scale-110"
+            className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full backdrop-blur-md transition-all duration-500 group-hover:scale-110 md:h-16 md:w-16"
             style={{
-              background: "linear-gradient(135deg, #c79d2a 0%, rgba(199,157,42,0.85) 100%)",
-              boxShadow: "0 12px 30px rgba(199,157,42,0.45), 0 4px 12px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.4)",
+              // Frosted glass: still clearly "playable" but doesn't cover the speaker's face like the big gold disc did
+              background: "rgba(25,39,74,0.45)",
+              border: "1px solid rgba(255,255,255,0.55)",
+              boxShadow: "0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.3)",
             }}
           >
             {/* Play glyph is visually LTR; nudge right so it looks centered */}
-            <FaPlay className="h-7 w-7 translate-x-[2px] text-white" aria-hidden="true" />
+            <FaPlay className="h-4 w-4 translate-x-[2px] text-white md:h-5 md:w-5" aria-hidden="true" />
           </span>
         </button>
       )}

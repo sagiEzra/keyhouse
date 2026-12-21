@@ -3,6 +3,7 @@ import SEOHead from "@/components/seo/SEOHead"
 import LuxuryBackground from "@/components/ui/luxury-background"
 import { CampaignHeader, CampaignFooter } from "@/components/campaign/CampaignChrome"
 import { TestimonialVideoRow } from "@/components/campaign/SellSections"
+import WhatsAppButton from "@/components/campaign/WhatsAppButton"
 import { consumeLeadSubmitted, trackLead } from "@/lib/meta-pixel"
 
 export default function SellThanksPage() {
@@ -12,7 +13,7 @@ export default function SellThanksPage() {
     if (!consumeLeadSubmitted()) return
     let tries = 0
     const fire = () => {
-      if (window.fbq) return trackLead({ content_name: "sell-landing" })
+      if (window.fbq) return trackLead()
       if (++tries < 20) setTimeout(fire, 250)
     }
     fire()
@@ -20,7 +21,7 @@ export default function SellThanksPage() {
 
   return (
     <>
-      <SEOHead title="תודה! | קי האוס אילת" description="קיבלנו את הפרטים שלך. רותם חוזרת אליך תוך 24 שעות." canonical="/thanks-sell" noindex nofollow />
+      <SEOHead title="תודה! | קי האוס אילת" description="קיבלנו את הפרטים שלך. רותם חוזרת אליך תוך 24 שעות." canonical="/sell-thanks" noindex nofollow />
 
       <CampaignHeader />
 
@@ -45,6 +46,13 @@ export default function SellThanksPage() {
               בינתיים - הנה מה שלקוחות מספרים
             </p>
             <TestimonialVideoRow />
+
+            <div className="mt-14 text-center">
+              <p className="mb-5 text-xl leading-relaxed" style={{ color: "rgba(25,39,74,0.85)" }}>
+                רוצים לדבר כבר עכשיו?
+              </p>
+              <WhatsAppButton className="w-full sm:w-auto" />
+            </div>
           </div>
         </LuxuryBackground>
       </main>

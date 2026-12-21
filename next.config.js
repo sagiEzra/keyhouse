@@ -57,8 +57,8 @@ const nextConfig = {
       //   destination: '/new-page',
       //   permanent: true,
       // },
-      // Campaign spec mentions both spellings of the thank-you URL
-      { source: '/sell-thanks', destination: '/thanks-sell', permanent: false },
+      // The thank-you page moved to /sell-thanks (the URL Eli's Meta setup uses); keep the old spelling working
+      { source: '/thanks-sell', destination: '/sell-thanks', permanent: false },
     ]
   },
 

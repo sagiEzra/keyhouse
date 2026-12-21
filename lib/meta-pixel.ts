@@ -1,6 +1,8 @@
 // Thin wrapper around Meta Pixel so pages never touch window.fbq directly.
 
-export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || ""
+// The pixel ID is public by nature (it appears in every page's HTML), so it's safe to keep in code.
+// The env var only exists to point a staging environment at a different pixel.
+export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || "2889071594812755"
 
 type Fbq = (...args: unknown[]) => void
 declare global {
@@ -24,8 +26,13 @@ export function pageView() {
   window.fbq?.("track", "PageView")
 }
 
-export function trackLead(params?: Record<string, unknown>) {
-  window.fbq?.("track", "Lead", params)
+export function trackLead() {
+  window.fbq?.("track", "Lead")
+}
+
+/** Fired on every WhatsApp button click (Eli's spec). */
+export function trackContact() {
+  window.fbq?.("track", "Contact")
 }
 
 // One-shot flag so the thanks page fires Lead only after a real submission,

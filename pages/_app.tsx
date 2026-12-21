@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import type { AppProps } from 'next/app';
 import { useRouter } from 'next/router';
 import MetaPixel from '../components/analytics/MetaPixel';
+import { rotemWhatsAppLink } from '../lib/campaign/whatsapp';
 import Head from 'next/head';
 import Header from '../components/header';
 import Footer from '../components/footer';
@@ -19,7 +20,7 @@ const rubik = Rubik({
 })
 
 // Paid-traffic landing pages: no site navigation / footer links, single conversion path.
-const CAMPAIGN_ROUTES = ['/sell', '/thanks-sell']
+const CAMPAIGN_ROUTES = ['/sell', '/sell-thanks']
 
 export default function App({ Component, pageProps }: AppProps) {
   const [isPreferencesModalOpen, setIsPreferencesModalOpen] = useState(false)
@@ -61,7 +62,7 @@ export default function App({ Component, pageProps }: AppProps) {
             {!isCampaignPage && <Header />}
             <Component {...pageProps} />
             {!isCampaignPage && <Footer />}
-            <FloatingWhatsAppButton />
+            <FloatingWhatsAppButton href={isCampaignPage ? rotemWhatsAppLink() : undefined} />
 
             {/* Cookie Banner & Preferences */}
             <CookieBanner onOpenPreferences={() => setIsPreferencesModalOpen(true)} />
@@ -72,7 +73,8 @@ export default function App({ Component, pageProps }: AppProps) {
           </ThemeProvider>
         </div>
       </main>
-      <MetaPixel />
+      {/* Pixel only on the campaign funnel pages (per Eli: /sell + /sell-thanks) */}
+      {isCampaignPage && <MetaPixel />}
 
     </>
   )

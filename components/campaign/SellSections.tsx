@@ -5,7 +5,7 @@ import LuxuryBackground from "@/components/ui/luxury-background"
 import LuxuryCard from "@/components/ui/luxury-card"
 import SectionHeader from "@/components/ui/section-header"
 import YouTubeFacade from "./YouTubeFacade"
-import { scrollToLeadForm } from "./CampaignChrome"
+import { scrollToLeadForm, CHAMPAGNE_BUTTON, CHAMPAGNE_TEXT } from "./CampaignChrome"
 import { PROMO_VIDEO_YOUTUBE_ID } from "@/components/common/promo-video-section"
 
 const NAVY = "rgba(25,39,74,0.97)"
@@ -24,15 +24,12 @@ function GoldCTA({ children, className = "" }: { children: React.ReactNode; clas
     <button
       type="button"
       onClick={scrollToLeadForm}
-      className={`group relative w-full rounded-2xl px-8 py-5 text-lg font-bold text-white transition-all duration-500 hover:scale-[1.02] sm:w-auto md:text-xl ${className}`}
-      style={{
-        background: "linear-gradient(135deg, #c79d2a 0%, rgba(199,157,42,0.85) 100%)",
-        boxShadow: "0 15px 35px rgba(199,157,42,0.35), 0 5px 15px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.3)",
-      }}
+      className={`group relative w-full rounded-2xl px-5 py-5 sm:px-8 text-lg font-bold transition-all duration-500 hover:scale-[1.02] sm:w-auto md:text-xl ${className}`}
+      style={CHAMPAGNE_BUTTON}
     >
       <span
         className="pointer-events-none absolute -inset-2 rounded-2xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{ background: "rgba(199,157,42,0.35)", filter: "blur(18px)" }}
+        style={{ background: "rgba(224,194,126,0.35)", filter: "blur(18px)" }}
       />
       <span className="relative">{children}</span>
     </button>
@@ -43,7 +40,7 @@ function GoldCTA({ children, className = "" }: { children: React.ReactNode; clas
 export function SellHero() {
   return (
     <section
-      className="relative overflow-hidden px-5 pb-16 pt-24 md:pt-28"
+      className="relative overflow-hidden pb-16 pt-24 md:pt-28"
       style={{ background: "linear-gradient(135deg, rgba(25,39,74,0.97) 0%, #1a2756 35%, #2d4a8e 65%, rgba(35,52,94,0.95) 100%)" }}
     >
       <div className="container relative z-10 mx-auto flex max-w-5xl flex-col items-center text-center">
@@ -52,7 +49,7 @@ export function SellHero() {
           className="mb-4 font-serif text-4xl font-extrabold leading-tight tracking-tight text-white md:text-6xl lg:text-7xl"
           style={{ textShadow: "0 4px 20px rgba(0,0,0,0.3), 0 2px 10px rgba(199,157,42,0.2)" }}
         >
-          למכור את הנכס שלך בלי דאגות
+          מוכרים דירה באילת? קודם תוכנית מכירה, אחר כך פרסום
         </h1>
         <p className="mb-8 max-w-3xl text-xl leading-relaxed md:text-2xl" style={{ color: "rgba(255,255,255,0.92)" }}>
           עם ליווי אישי, אסטרטגיית שיווק חכמה - ותוצאות שמדברות בעד עצמן
@@ -141,9 +138,11 @@ export function SellMarketData() {
                 boxShadow: "0 20px 40px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.1)",
               }}
             >
-              <div className="mb-4 font-serif text-3xl font-bold leading-tight md:text-4xl" style={{ color: GOLD }}>
+              {/* Sans-serif + light champagne reads cleaner on navy than serif in saturated gold */}
+              <div className="mb-3 text-2xl font-bold leading-snug md:text-3xl" style={CHAMPAGNE_TEXT}>
                 {f.big}
               </div>
+              <div className="mb-4 h-0.5 w-12 rounded-full" style={{ background: "linear-gradient(90deg, #e6cc8f 0%, transparent 100%)" }} />
               <p className="text-lg leading-relaxed text-white/90">{f.text}</p>
             </motion.div>
           ))}
@@ -284,7 +283,7 @@ export const TESTIMONIAL_VIDEOS = [
   { id: "KSvreJ8I5Ag", title: "המלצת לקוח - רותם דואגת לפרטים הקטנים" },
 ]
 
-/** Shared by /sell and /thanks-sell. Horizontal snap-scroll on mobile, grid on desktop. */
+/** Shared by /sell and /sell-thanks. Horizontal snap-scroll on mobile, grid on desktop. */
 export function TestimonialVideoRow({ className = "" }: { className?: string }) {
   return (
     <div className={`-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 md:mx-auto md:grid md:max-w-4xl md:grid-cols-3 md:gap-8 md:overflow-visible md:px-0 ${className}`}>

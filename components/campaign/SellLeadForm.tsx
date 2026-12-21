@@ -4,7 +4,10 @@ import { AnimatePresence, motion } from "framer-motion"
 import LuxuryCard from "@/components/ui/luxury-card"
 import {
   BLOCKED_MESSAGE,
+  CONSENT_LINE,
   SELL_QUESTIONS,
+  normalizeIsraeliMobile,
+  sanitizePhoneInput,
   type SellLeadAnswers,
   type UtmParams,
   type ValidationErrors,
@@ -13,9 +16,8 @@ import {
 } from "@/lib/campaign/sell-lead"
 import { captureUtm } from "@/lib/campaign/utm"
 import { markLeadSubmitted } from "@/lib/meta-pixel"
-import { FaWhatsapp } from "react-icons/fa"
-import { businessStaticData } from "@/config"
-import { LEAD_FORM_ID } from "./CampaignChrome"
+import WhatsAppButton from "./WhatsAppButton"
+import { LEAD_FORM_ID, CHAMPAGNE_BUTTON } from "./CampaignChrome"
 
 const NAVY = "rgba(25,39,74,0.97)"
 const GOLD = "#c79d2a"
@@ -92,6 +94,8 @@ function ChoiceGroup<T extends string>({
 export default function SellLeadForm() {
   const router = useRouter()
   const utmRef = useRef<UtmParams>({})
+  // Synchronous lock: state updates are async, so two quick taps could both pass a `status` check
+  const lockRef = useRef(false)
   const [answers, setAnswers] = useState<SellLeadAnswers>({ fullName: "", phone: "" })
   const [errors, setErrors] = useState<ValidationErrors>({})
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle")
@@ -109,33 +113,37 @@ export default function SellLeadForm() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
     // Defensive: the submit button isn't rendered when blocked, but Enter-key submits could still land here
-    if (steps.blocked || status === "sending") return
+    if (steps.blocked || lockRef.current) return
     const v = validate(answers)
     setErrors(v)
     if (Object.keys(v).length) return
 
+    lockRef.current = true
     setStatus("sending")
     try {
       const res = await fetch("/api/sell-lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ownership: answers.ownership,
+          full_name: answers.fullName.trim(),
+          phone: normalizeIsraeliMobile(answers.phone),
+          owns: answers.ownership,
           timeline: answers.timeline,
-          listing_status: answers.listingStatus,
-          full_name: answers.fullName,
-          phone: answers.phone,
+          listed: answers.listingStatus,
+          property_details: answers.details?.trim() || undefined,
           ...utmRef.current,
           page_url: window.location.href,
-          referrer: document.referrer || undefined,
         }),
       })
       // Only a confirmed { ok: true } counts as success - anything else must NOT reach the thanks page / Lead event
       const data = await res.json().catch(() => null)
       if (!res.ok || !data?.ok) throw new Error(String(res.status))
       markLeadSubmitted()
-      await router.push("/thanks-sell")
+      // Lock intentionally stays on: the user is leaving for the thanks page
+      await router.push("/sell-thanks")
     } catch {
+      // Unlock only on failure, so the user can retry
+      lockRef.current = false
       setStatus("error")
     }
   }
@@ -213,12 +221,30 @@ export default function SellLeadForm() {
                     autoComplete="tel"
                     dir="ltr"
                     value={answers.phone}
-                    onChange={(e) => set("phone", e.target.value)}
+                    onChange={(e) => set("phone", sanitizePhoneInput(e.target.value))}
+                    maxLength={13}
+                    placeholder="05XXXXXXXX"
                     className="w-full rounded-2xl border px-6 py-4 text-right text-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#c79d2a]/50"
                     style={inputStyle}
                     aria-invalid={!!errors.phone}
                   />
                   {errors.phone && <p className="mt-2 text-base font-medium text-red-600">{errors.phone}</p>}
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="details" className="mb-2 block text-lg font-bold" style={{ color: NAVY }}>
+                    פרטים נוספים על הנכס <span className="text-base font-normal" style={{ color: "rgba(25,39,74,0.6)" }}>(לא חובה)</span>
+                  </label>
+                  <textarea
+                    id="details"
+                    name="details"
+                    rows={3}
+                    maxLength={1000}
+                    value={answers.details ?? ""}
+                    onChange={(e) => set("details", e.target.value)}
+                    placeholder='לדוגמה: דירת 4 חדרים עם מרפסת, 90 מ"ר, קומה 3, בשכונת שחמון'
+                    className="w-full resize-none rounded-2xl border px-6 py-4 text-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#c79d2a]/50"
+                    style={inputStyle}
+                  />
                 </div>
               </div>
 
@@ -226,16 +252,16 @@ export default function SellLeadForm() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="w-full rounded-2xl px-8 py-5 text-xl font-bold text-white transition-all duration-300 hover:scale-[1.02] disabled:cursor-wait disabled:opacity-70 sm:w-auto sm:min-w-[320px]"
-                  style={{
-                    background: "linear-gradient(135deg, #c79d2a 0%, rgba(199,157,42,0.85) 100%)",
-                    boxShadow: "0 15px 35px rgba(199,157,42,0.35), 0 5px 15px rgba(25,39,74,0.15), inset 0 1px 0 rgba(255,255,255,0.3)",
-                  }}
+                  className="w-full rounded-2xl px-8 py-5 text-xl font-bold transition-all duration-300 hover:scale-[1.02] disabled:cursor-wait disabled:opacity-70 sm:w-auto sm:min-w-[320px]"
+                  style={CHAMPAGNE_BUTTON}
                 >
                   {status === "sending" ? "שולח..." : "שליחה"}
                 </button>
                 <p className="mt-4 text-lg" style={{ color: "rgba(25,39,74,0.75)" }}>
                   רותם חוזרת אליך אישית תוך 24 שעות
+                </p>
+                <p className="mt-2 text-sm" style={{ color: "rgba(25,39,74,0.6)" }}>
+                  {CONSENT_LINE}
                 </p>
                 {status === "error" && (
                   <div
@@ -245,18 +271,7 @@ export default function SellLeadForm() {
                     <p className="text-lg font-medium" style={{ color: NAVY }}>
                       הפרטים לא נשלחו - משהו השתבש בצד שלנו. אפשר לפנות לרותם ישירות בוואטסאפ:
                     </p>
-                    <a
-                      href={`${businessStaticData.rotemPhone.whatsappLink}?text=${encodeURIComponent(
-                        `שלום רותם, ניסיתי להשאיר פרטים באתר לגבי מכירת נכס. שמי ${answers.fullName.trim()}`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 inline-flex items-center gap-3 rounded-2xl px-6 py-3 text-lg font-bold text-white transition-all duration-300 hover:scale-[1.02]"
-                      style={{ background: "#25d366", boxShadow: "0 10px 25px rgba(37,211,102,0.35), inset 0 1px 0 rgba(255,255,255,0.25)" }}
-                    >
-                      <FaWhatsapp className="h-6 w-6" aria-hidden="true" />
-                      שליחת הודעה בוואטסאפ
-                    </a>
+                    <WhatsAppButton className="mt-4 w-full" />
                   </div>
                 )}
               </div>

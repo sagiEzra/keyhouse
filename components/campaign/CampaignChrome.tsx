@@ -3,6 +3,22 @@ import { AnimatePresence, motion } from "framer-motion"
 
 export const LEAD_FORM_ID = "lead-form"
 
+// Softer "champagne" gold for campaign CTAs and highlights - the flat brand gold (#c79d2a)
+// looked heavy as a large button fill and as text on the navy background.
+export const CHAMPAGNE_BUTTON: React.CSSProperties = {
+  background: "linear-gradient(135deg, #f3e3b6 0%, #e0c27e 45%, #c9a35a 100%)",
+  color: "rgba(25,39,74,0.97)",
+  border: "1px solid rgba(255,255,255,0.45)",
+  boxShadow: "0 14px 32px rgba(201,163,90,0.28), 0 4px 12px rgba(25,39,74,0.12), inset 0 1px 0 rgba(255,255,255,0.6)",
+}
+
+export const CHAMPAGNE_TEXT: React.CSSProperties = {
+  backgroundImage: "linear-gradient(90deg, #f7ead0 0%, #e6cc8f 100%)",
+  WebkitBackgroundClip: "text",
+  backgroundClip: "text",
+  color: "transparent",
+}
+
 export function scrollToLeadForm() {
   document.getElementById(LEAD_FORM_ID)?.scrollIntoView({ behavior: "smooth", block: "start" })
 }
@@ -14,7 +30,13 @@ export function CampaignHeader() {
       className="absolute inset-x-0 top-0 z-50 flex justify-center pt-4"
       style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.35) 0%, transparent 100%)" }}
     >
-      <img src="/images/keyLogo.png" alt="KeyHouse - קי האוס אילת" className="h-12 md:h-14" style={{ filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.3))" }} />
+      {/* White frame: the navy logo is nearly invisible directly on the dark hero */}
+      <div
+        className="rounded-2xl bg-gradient-to-br from-white/95 to-white/80 p-2 backdrop-blur-xl"
+        style={{ boxShadow: "0 8px 25px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.6)" }}
+      >
+        <img src="/images/keyLogo.png" alt="KeyHouse - קי האוס אילת" className="h-11 md:h-12" />
+      </div>
     </header>
   )
 }
@@ -30,6 +52,18 @@ export function CampaignFooter() {
       <a href="/privacy" target="_blank" rel="noopener" className="mt-2 inline-block underline underline-offset-4 transition-colors duration-300 hover:text-[#c79d2a]">
         מדיניות פרטיות
       </a>
+      <div className="mt-5">
+        {/* Opens in a new tab so the campaign page stays open behind it */}
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener"
+          className="inline-block rounded-full border px-5 py-2 text-sm transition-all duration-300 hover:border-[#e0c27e] hover:text-[#e0c27e]"
+          style={{ borderColor: "rgba(255,255,255,0.3)" }}
+        >
+          לאתר קי האוס
+        </a>
+      </div>
     </footer>
   )
 }
@@ -83,7 +117,7 @@ export function StickyLeadBar() {
               boxShadow: "0 15px 35px rgba(25,39,74,0.3), 0 5px 15px rgba(25,39,74,0.2), inset 0 1px 0 rgba(255,255,255,0.1)",
             }}
           >
-            השאירו פרטים
+            לתיאום פגישה ללא עלות
           </button>
         </motion.div>
       )}

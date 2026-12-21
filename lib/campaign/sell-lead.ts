@@ -3,7 +3,7 @@
 // Make scenarios route on these exact strings, so don't "fix" phrasing here without telling the campaign owner.
 
 export const OWNERSHIP_OPTIONS = ["כן", "בבעלות משותפת", "לא"] as const
-export const TIMELINE_OPTIONS = ["בחודשים הקרובים", "במהלך 2026", "רק בודק/ת מחירים"] as const
+export const TIMELINE_OPTIONS = ["בחודשים הקרובים", "במהלך 2027", "רק בודק/ת מחירים"] as const
 export const LISTING_OPTIONS = ["לא, עוד לא התחלתי", "כן, לבד", "כן, דרך מתווך"] as const
 
 export type Ownership = (typeof OWNERSHIP_OPTIONS)[number]
@@ -16,6 +16,8 @@ export const SELL_QUESTIONS = {
   listingStatus: { label: "הדירה מפורסמת כרגע למכירה?", options: LISTING_OPTIONS },
 } as const
 
+export const CONSENT_LINE = "בשליחה אני מאשר/ת שרותם תחזור אליי בטלפון או בוואטסאפ"
+
 export const BLOCKED_MESSAGE = "כרגע אנחנו מלווים בעלי נכסים שמתכננים למכור בקרוב. כשתהיו מוכנים - נשמח לעזור 🙂"
 
 export interface SellLeadAnswers {
@@ -24,6 +26,8 @@ export interface SellLeadAnswers {
   listingStatus?: ListingStatus
   fullName: string
   phone: string
+  /** Optional free text about the property */
+  details?: string
 }
 
 export interface UtmParams {
@@ -31,19 +35,18 @@ export interface UtmParams {
   utm_medium?: string
   utm_campaign?: string
   utm_content?: string
-  utm_term?: string
-  fbclid?: string
 }
 
+/** Exact JSON shape the Make scenario expects (field names from Eli). Values = the chosen button text. */
 export interface SellLeadPayload extends UtmParams {
-  ownership: Ownership
-  timeline: Timeline
-  listing_status: ListingStatus
   full_name: string
   phone: string
+  owns: Ownership
+  timeline: Timeline
+  listed: ListingStatus
+  /** Optional free text. Not in Eli's original field list - must be mapped in Make to be used. */
+  property_details?: string
   page_url?: string
-  referrer?: string
-  submitted_at: string
 }
 
 /** Disqualified leads are never sent to Make and never fire a Lead event. */
@@ -66,10 +69,18 @@ export function visibleSteps(a: Pick<SellLeadAnswers, "ownership" | "timeline">)
   }
 }
 
-/** Israeli mobile/landline: 0XXXXXXXX(X) or +972XXXXXXXX(X). Separators are ignored. */
-export function isValidIsraeliPhone(raw: string): boolean {
-  const digits = raw.replace(/[\s\-().]/g, "")
-  return /^(?:0\d{8,9}|\+?972\d{8,9})$/.test(digits)
+/** Keeps only digits, plus a single leading "+" (for +972). Used as the input's onChange filter. */
+export function sanitizePhoneInput(raw: string): string {
+  const plus = raw.trimStart().startsWith("+") ? "+" : ""
+  return plus + raw.replace(/\D/g, "")
+}
+
+/** Israeli mobile only: 05XXXXXXXX (10 digits), or +9725XXXXXXXX. Returns the local 05 form, or null. */
+export function normalizeIsraeliMobile(raw: string): string | null {
+  const v = sanitizePhoneInput(raw)
+  if (/^05\d{8}$/.test(v)) return v
+  if (/^\+9725\d{8}$/.test(v)) return "0" + v.slice(4)
+  return null
 }
 
 export type ValidationErrors = Partial<Record<keyof SellLeadAnswers, string>>
@@ -80,7 +91,7 @@ export function validate(a: SellLeadAnswers): ValidationErrors {
   if (!a.timeline) errors.timeline = "נא לבחור תשובה"
   if (!a.listingStatus) errors.listingStatus = "נא לבחור תשובה"
   if (a.fullName.trim().length < 2) errors.fullName = "נא להזין שם מלא"
-  if (!isValidIsraeliPhone(a.phone)) errors.phone = "נא להזין מספר טלפון תקין"
+  if (!normalizeIsraeliMobile(a.phone)) errors.phone = "נא להזין מספר נייד תקין (10 ספרות, מתחיל ב-05)"
   return errors
 }
 
@@ -91,28 +102,26 @@ const includes = <T extends readonly string[]>(list: T, v: unknown): v is T[numb
 export function parsePayload(body: unknown): SellLeadPayload | null {
   if (!body || typeof body !== "object") return null
   const b = body as Record<string, unknown>
-  if (!includes(OWNERSHIP_OPTIONS, b.ownership)) return null
+  if (!includes(OWNERSHIP_OPTIONS, b.owns)) return null
   if (!includes(TIMELINE_OPTIONS, b.timeline)) return null
-  if (!includes(LISTING_OPTIONS, b.listing_status)) return null
-  if (isBlocked({ ownership: b.ownership, timeline: b.timeline })) return null
+  if (!includes(LISTING_OPTIONS, b.listed)) return null
+  if (isBlocked({ ownership: b.owns, timeline: b.timeline })) return null
   if (typeof b.full_name !== "string" || b.full_name.trim().length < 2) return null
-  if (typeof b.phone !== "string" || !isValidIsraeliPhone(b.phone)) return null
+  const phone = typeof b.phone === "string" ? normalizeIsraeliMobile(b.phone) : null
+  if (!phone) return null
 
   const str = (v: unknown) => (typeof v === "string" && v.length <= 500 ? v : undefined)
   return {
-    ownership: b.ownership,
-    timeline: b.timeline,
-    listing_status: b.listing_status,
     full_name: b.full_name.trim(),
-    phone: b.phone.trim(),
+    phone,
+    owns: b.owns,
+    timeline: b.timeline,
+    listed: b.listed,
+    property_details: typeof b.property_details === "string" && b.property_details.trim() ? b.property_details.trim().slice(0, 1000) : undefined,
     utm_source: str(b.utm_source),
     utm_medium: str(b.utm_medium),
     utm_campaign: str(b.utm_campaign),
     utm_content: str(b.utm_content),
-    utm_term: str(b.utm_term),
-    fbclid: str(b.fbclid),
     page_url: str(b.page_url),
-    referrer: str(b.referrer),
-    submitted_at: new Date().toISOString(),
   }
 }
